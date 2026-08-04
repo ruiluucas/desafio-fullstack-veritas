@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useForm } from "@tanstack/react-form"
 
 import { status, statusComplete } from "../consts"
@@ -31,6 +32,7 @@ export function CreateTaskDialog({
 }: {
   droppableStatus: (typeof status)[number]
 }) {
+  const [open, setOpen] = useState(false)
   const createTask = useCreateTask()
 
   const form = useForm({
@@ -45,11 +47,19 @@ export function CreateTaskDialog({
         description: value.description,
         status: value.status,
       })
+      form.reset()
+      setOpen(false)
     },
   })
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) form.reset()
+      }}
+    >
       <DialogTrigger
         render={
           <Button className="cursor-pointer font-bold text-white">+</Button>
@@ -66,23 +76,39 @@ export function CreateTaskDialog({
           <DialogHeader>
             <DialogTitle>Criar tarefa</DialogTitle>
           </DialogHeader>
-          <FieldGroup>
-            <form.Field name="title">
+
+          <FieldGroup className="gap-5 py-4">
+            <form.Field
+              name="title"
+              validators={{
+                onChange: ({ value }) =>
+                  !value.trim() ? "O título é obrigatório" : undefined,
+                onBlur: ({ value }) =>
+                  !value.trim() ? "O título é obrigatório" : undefined,
+              }}
+            >
               {(field) => (
-                <Field>
+                <Field className="gap-2">
                   <Label htmlFor={field.name}>Título</Label>
                   <Input
                     id={field.name}
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
+                    aria-invalid={field.state.meta.errors.length > 0}
                   />
+                  {field.state.meta.errors.length > 0 && (
+                    <span className="text-sm text-destructive">
+                      {field.state.meta.errors[0]}
+                    </span>
+                  )}
                 </Field>
               )}
             </form.Field>
+
             <form.Field name="description">
               {(field) => (
-                <Field>
+                <Field className="gap-2">
                   <Label htmlFor={field.name}>Descrição</Label>
                   <Input
                     id={field.name}
@@ -96,22 +122,33 @@ export function CreateTaskDialog({
 
             <form.Field name="status">
               {(field) => (
-                <Field>
+                <Field className="gap-2">
                   <Label>Status</Label>
                   <Combobox
-                    items={status}
-                    value={field.state.value}
+                    items={Object.values(statusComplete).map(
+                      (status) => status.title
+                    )}
+                    value={statusComplete[field.state.value]?.title ?? ""}
                     onValueChange={(value) => {
-                      if (value) field.handleChange(value)
+                      if (!value) return
+
+                      const statusKey = Object.keys(statusComplete).find(
+                        (key) =>
+                          statusComplete[key as (typeof status)[number]]
+                            .title === value
+                      )
+
+                      if (statusKey)
+                        field.handleChange(statusKey as (typeof status)[number])
                     }}
                   >
                     <ComboboxInput placeholder="Selecione um status" />
                     <ComboboxContent>
                       <ComboboxEmpty>Nenhum status disponível</ComboboxEmpty>
                       <ComboboxList>
-                        {(item: (typeof status)[number]) => (
+                        {(item: string) => (
                           <ComboboxItem key={item} value={item}>
-                            {statusComplete[item].title}
+                            {item}
                           </ComboboxItem>
                         )}
                       </ComboboxList>
@@ -121,9 +158,10 @@ export function CreateTaskDialog({
               )}
             </form.Field>
           </FieldGroup>
-          <DialogFooter>
+
+          <DialogFooter className="gap-2">
             <DialogClose render={<Button variant="outline">Cancelar</Button>} />
-            <Button type="submit">
+            <Button type="submit" disabled={createTask.isPending}>
               {createTask.isPending ? "Criando..." : "Criar tarefa"}
             </Button>
           </DialogFooter>

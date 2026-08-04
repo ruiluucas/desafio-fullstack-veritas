@@ -13,7 +13,7 @@ export function TaskCard({ task }: { task: Task }) {
   })
 
   return (
-    <Card className="cursor-move" ref={ref}>
+    <Card className="my-2 cursor-move bg-accent" ref={ref}>
       <CardHeader>
         <CardTitle>{task.title}</CardTitle>
         <CardDescription>{task.description}</CardDescription>
