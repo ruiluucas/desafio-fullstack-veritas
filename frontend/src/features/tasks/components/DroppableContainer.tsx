@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card"
 import { status, statusComplete } from "@/features/tasks/consts"
-import { CreateTaskDialog } from "@/features/tasks/components/CreateTaskDialog"
+import { TaskDialog } from "@/features/tasks/components/CreateTaskDialog"
 import { TaskCard } from "@/features/tasks/components/TaskCard"
 import { Droppable } from "@/features/tasks/components/Droppable"
 import { useTasks } from "../hooks/use.get.tasks.service"
@@ -27,7 +27,7 @@ export default function DroppableContainer({
           {statusComplete[containerStatus].description}
         </CardDescription>
         <CardAction>
-          <CreateTaskDialog droppableStatus={containerStatus} />
+          <TaskDialog droppableStatus={containerStatus} />
         </CardAction>
       </CardHeader>
       <CardContent className="min-h-32">
