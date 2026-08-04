@@ -184,3 +184,32 @@ Biblioteca utilizada para os componentes visuais da aplicação, permitindo alta
 O backend foi desenvolvido em **Go** utilizando o framework **Gin**, expondo uma API REST consumida pelo frontend.
 
 Quando executado com Docker, o **Nginx** centraliza o acesso aos serviços por meio de uma única URL, simplificando a comunicação entre frontend e backend.
+
+---
+
+# Decisões Técnicas
+
+- Utilização do TanStack Query para gerenciamento de cache e sincronização com a API.
+- Organização do frontend por features para facilitar escalabilidade e manutenção.
+- Utilização do TanStack Router para rotas tipadas.
+- Utilização do Shadcn/UI para acelerar o desenvolvimento de componentes reutilizáveis.
+- Docker Compose para padronizar o ambiente de desenvolvimento.
+- Nginx como proxy reverso para centralizar o acesso ao frontend e backend.
+
+---
+
+# Limitações
+
+- Os dados são armazenados em memória, sendo perdidos ao reiniciar o backend.
+- Não há autenticação de usuários.
+- Não existe paginação ou busca de tarefas.
+
+---
+
+# Melhorias Futuras
+
+- Persistência utilizando banco de dados.
+- Autenticação e autorização.
+- Filtros e pesquisa.
+- Testes automatizados.
+- Responsividade para dispositivos móveis.
