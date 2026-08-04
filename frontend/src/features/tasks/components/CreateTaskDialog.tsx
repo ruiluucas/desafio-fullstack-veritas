@@ -26,27 +26,41 @@ import { Field, FieldGroup } from "@/shared/components/ui/field"
 import { Input } from "@/shared/components/ui/input"
 import { Label } from "@/shared/components/ui/label"
 import { useCreateTask } from "../hooks/use.create.tasks.service"
+import { useUpdateTask } from "../hooks/use.update.tasks.service"
 
-export function CreateTaskDialog({
+export function TaskDialog({
   droppableStatus,
+  task,
 }: {
   droppableStatus: (typeof status)[number]
+  task?: Task
 }) {
   const [open, setOpen] = useState(false)
   const createTask = useCreateTask()
+  const updateTask = useUpdateTask()
 
   const form = useForm({
     defaultValues: {
-      title: "",
-      description: "",
-      status: droppableStatus,
+      title: task?.title ?? "",
+      description: task?.description ?? "",
+      status: task?.status ?? droppableStatus,
     } satisfies Omit<Task, "id">,
     onSubmit: async ({ value }) => {
-      await createTask.mutateAsync({
-        title: value.title,
-        description: value.description,
-        status: value.status,
-      })
+      if (task) {
+        await updateTask.mutateAsync({
+          id: task.id,
+          title: value.title,
+          description: value.description,
+          status: value.status,
+        })
+      } else {
+        await createTask.mutateAsync({
+          title: value.title,
+          description: value.description,
+          status: value.status,
+        })
+      }
+
       form.reset()
       setOpen(false)
     },
@@ -62,7 +76,16 @@ export function CreateTaskDialog({
     >
       <DialogTrigger
         render={
-          <Button className="cursor-pointer font-bold text-white">+</Button>
+          task ? (
+            <Button
+              variant="outline"
+              className="cursor-pointer font-bold text-white"
+            >
+              Editar
+            </Button>
+          ) : (
+            <Button className="cursor-pointer font-bold text-white">+</Button>
+          )
         }
       />
       <DialogContent className="sm:max-w-sm">
@@ -160,9 +183,22 @@ export function CreateTaskDialog({
           </FieldGroup>
 
           <DialogFooter className="gap-2">
-            <DialogClose render={<Button variant="outline">Cancelar</Button>} />
-            <Button type="submit" disabled={createTask.isPending}>
-              {createTask.isPending ? "Criando..." : "Criar tarefa"}
+            <DialogClose
+              className="cursor-pointer"
+              render={<Button variant="outline">Cancelar</Button>}
+            />
+            <Button
+              className="cursor-pointer"
+              type="submit"
+              disabled={createTask.isPending}
+            >
+              {task ? (
+                <>
+                  {updateTask.isPending ? "Atualizando..." : "Atualizar tarefa"}
+                </>
+              ) : (
+                <>{createTask.isPending ? "Criando..." : "Criar tarefa"}</>
+              )}
             </Button>
           </DialogFooter>
         </form>
