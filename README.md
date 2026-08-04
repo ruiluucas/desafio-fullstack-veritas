@@ -4,11 +4,11 @@ Aplicação de gerenciamento de tarefas com quadro Kanban.
 
 ## User Flow
 
-![user-flow](docs/user-flow.png)
+![user-flow](docs/user-flow-v2.png)
 
 ## Data Flow
 
-![data-flow](docs/data-flow.png)
+![data-flow](docs/data-flow-v2.png)
 
 ## Funcionalidades
 
