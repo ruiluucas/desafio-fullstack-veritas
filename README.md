@@ -1,14 +1,26 @@
 # TODO - Gerenciador de Tarefas
 
-Aplicação de gerenciamento de tarefas desenvolvida com **React** no frontend e **Go (Gin)** no backend.
+Aplicação de gerenciamento de tarefas com quadro Kanban.
 
-O projeto utiliza **Docker** para facilitar a execução do ambiente completo, além de **Nginx** como proxy reverso para unificar o acesso aos serviços.
+## User Flow
 
----
+![user-flow](docs/user-flow.png)
 
-# Tecnologias
+## Data Flow
 
-## Frontend
+![data-flow](docs/data-flow.png)
+
+## Funcionalidades
+
+- Cadastro de tarefas
+- Edição de tarefas
+- Exclusão de tarefas
+- Alteração de status
+- Quadro Kanban com Drag & Drop
+
+## Tecnologias
+
+### Frontend
 
 - React
 - TypeScript
@@ -18,12 +30,12 @@ O projeto utiliza **Docker** para facilitar a execução do ambiente completo, a
 - Tailwind CSS
 - DnD Kit (Drag and Drop)
 
-## Backend
+### Backend
 
 - Go
 - Gin
 
-## Infraestrutura
+### Infraestrutura
 
 - Docker
 - Docker Compose
@@ -31,27 +43,25 @@ O projeto utiliza **Docker** para facilitar a execução do ambiente completo, a
 
 ---
 
-# Como executar
+## Como executar
 
-## 1. Configure as variáveis de ambiente
+### 1. Configure as variáveis de ambiente
 
 Crie um arquivo `.env` na pasta do frontend.
 
-### Utilizando Docker
+**Utilizando Docker:**
 
 ```env
 VITE_BACKEND_URL="http://localhost:80/api"
 ```
 
-### Executando sem Docker
+**Executando sem Docker:**
 
 ```env
 VITE_BACKEND_URL="http://localhost:8080"
 ```
 
----
-
-## 2. Execute os containers
+### 2. Execute os containers
 
 Na raiz do projeto, execute:
 
@@ -59,157 +69,80 @@ Na raiz do projeto, execute:
 docker compose up
 ```
 
-Isso iniciará:
-
-- Frontend
-- Backend
-- Nginx
+Isso iniciará: Frontend, Backend e Nginx.
 
 ---
 
-# Portas
+## Portas e endpoints
 
-## Utilizando Docker + Nginx
+| Serviço  | Sem Docker | Com Docker (via Nginx) |
+| -------- | ---------: | ---------------------: |
+| Frontend |   **5173** |                 **80** |
+| Backend  |   **8080** |             **80/api** |
 
-| Serviço   |  Porta |
-| --------- | -----: |
-| Aplicação | **80** |
+### Endpoints da API
 
----
+| Método   | Rota              | Descrição            |
+| -------- | ----------------- | -------------------- |
+| `GET`    | `/api/tasks`      | Lista todas as tasks |
+| `POST`   | `/api/tasks`      | Cria uma task        |
+| `PUT`    | `/api/tasks/{id}` | Atualiza uma task    |
+| `DELETE` | `/api/tasks/{id}` | Deleta uma task      |
 
-## Executando sem Docker
+### Modelo de dados
 
-| Serviço  |    Porta |
-| -------- | -------: |
-| Backend  | **8080** |
-| Frontend | **5173** |
-
----
-
-# Estrutura do Frontend
-
+```typescript
+type Task = {
+  id: number; // 1
+  title: string; // Deploy do repositório
+  description: string; // Realizar deploy na AWS
+  status: "to_do" | "in_progress" | "done"; // "to_do
+};
 ```
+
+---
+
+## Estrutura do Frontend (Package by Feature)
+
 src
-├── routes
 ├── features
 └── shared
-```
 
-## routes
+### `features`
 
-Contém todas as páginas da aplicação utilizando o TanStack Router.
+Código organizado por domínio/entidade da aplicação:
 
-## features
-
-Código organizado por domínio/entidade da aplicação.
-
-Cada feature pode conter:
-
-```
 feature
-├── components
-├── hooks
-├── services
-├── types
-└── consts
-```
+├── components <i># Componentes específicos daquela feature</i>
+├── hooks <i># Hooks que encapsulam regras de negócio e integrações com o React Query</i>
+├── services <i># Responsáveis pelas chamadas da API</i>
+├── types <i># Tipos e interfaces utilizados pela feature</i>
+└── consts <i># Constantes relacionadas à entidade</i>
 
-### components
+### `shared`
 
-Componentes específicos daquela feature.
+Contém recursos reutilizáveis por toda a aplicação:
 
-### hooks
-
-Hooks que encapsulam regras de negócio e integrações com o React Query.
-
-### services
-
-Responsáveis pelas chamadas da API.
-
-### types
-
-Tipos e interfaces utilizados pela feature.
-
-### consts
-
-Constantes relacionadas à entidade.
+- componentes compartilhados
+- configuração da API
+- utilitários
+- constantes globais
+- configurações da aplicação
+- helpers
 
 ---
 
-## shared
+## Bibliotecas principais
 
-Contém recursos reutilizáveis por toda a aplicação, como:
+### React Query
 
-- componentes compartilhados;
-- configuração da API;
-- utilitários;
-- constantes globais;
-- configurações da aplicação;
-- helpers.
+Utilizado para:
 
----
+- cache automático das requisições
+- sincronização dos dados com o servidor
+- atualização otimista
+- redução do número de chamadas à API
 
-# Arquitetura
-
-## React Query
-
-O projeto utiliza o **TanStack Query** para:
-
-- cache automático das requisições;
-- sincronização dos dados com o servidor;
-- atualização otimista;
-- redução do número de chamadas à API.
-
----
-
-## Shadcn/UI
+### Shadcn/UI
 
 Biblioteca utilizada para os componentes visuais da aplicação, permitindo alta personalização mantendo consistência na interface.
-
----
-
-# Funcionalidades
-
-- Cadastro de tarefas
-- Edição de tarefas
-- Exclusão de tarefas
-- Alteração de status
-- Quadro Kanban com Drag & Drop
-- Atualização automática do cache utilizando React Query
-
----
-
-# Backend
-
-O backend foi desenvolvido em **Go** utilizando o framework **Gin**, expondo uma API REST consumida pelo frontend.
-
-Quando executado com Docker, o **Nginx** centraliza o acesso aos serviços por meio de uma única URL, simplificando a comunicação entre frontend e backend.
-
----
-
-# Decisões Técnicas
-
-- Utilização do TanStack Query para gerenciamento de cache e sincronização com a API.
-- Organização do frontend por features para facilitar escalabilidade e manutenção.
-- Utilização do TanStack Router para rotas tipadas.
-- Utilização do Shadcn/UI para acelerar o desenvolvimento de componentes reutilizáveis.
-- Docker Compose para padronizar o ambiente de desenvolvimento.
-- Nginx como proxy reverso para centralizar o acesso ao frontend e backend.
-
----
-
-# Limitações
-
-- Os dados são armazenados em memória, sendo perdidos ao reiniciar o backend.
-- Não há autenticação de usuários.
-- Não existe paginação ou busca de tarefas.
-
----
-
-# Melhorias Futuras
-
-- Persistência utilizando banco de dados.
-- Autenticação e autorização.
-- Filtros e pesquisa.
-- Testes automatizados.
-- Responsividade para dispositivos móveis.
