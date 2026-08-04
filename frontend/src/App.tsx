@@ -1,25 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { DragDropProvider } from "@dnd-kit/react"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card"
-import { status, statusComplete } from "@/features/tasks/consts"
-import { useTasks } from "@/features/tasks/hooks/use.get.tasks.service"
+import { status } from "@/features/tasks/consts"
 import { useUpdateTask } from "@/features/tasks/hooks/use.update.tasks.service"
-import { CreateTaskDialog } from "@/features/tasks/components/CreateTaskDialog"
-import { TaskCard } from "@/features/tasks/components/TaskCard"
-import { Droppable } from "@/features/tasks/components/Droppable"
 import { useQueryClient } from "@tanstack/react-query"
 import type { Task } from "@/features/tasks/types"
 import DroppableContainer from "./features/tasks/components/DroppableContainer"
 
 export default function App() {
-  const getTasks = useTasks()
   const updateTask = useUpdateTask()
   const queryClient = useQueryClient()
 
@@ -42,10 +28,19 @@ export default function App() {
         })
       }}
     >
-      <div className="grid grid-cols-3 gap-4 p-12">
-        {status.map((s) => (
-          <DroppableContainer containerStatus={s} />
-        ))}
+      <div className="p-12">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">Quadro de Tarefas</h1>
+          <p className="text-muted-foreground">
+            Arraste e solte as tarefas entre as colunas para atualizar o status.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          {status.map((s) => (
+            <DroppableContainer key={s} containerStatus={s} />
+          ))}
+        </div>
       </div>
     </DragDropProvider>
   )
