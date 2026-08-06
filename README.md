@@ -24,7 +24,6 @@ Aplicação de gerenciamento de tarefas com quadro Kanban.
 
 - React
 - TypeScript
-- TanStack Router
 - TanStack Query (React Query)
 - Shadcn/UI
 - Tailwind CSS
